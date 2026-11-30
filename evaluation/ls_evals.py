@@ -19,7 +19,11 @@ Critères :
 
 MESSAGE_OK = Judge(JUDGE_MODEL, """Tu évalues la qualité d'un message de réponse à un client.
 Critères :
-- Le message doit être clair et poli, en français.
+- Le message doit être clair et poli, en français. Poli veut dire courtois envers le
+  client : un message sec ou brusque n'est PAS poli, même sans insulte. Exemples de
+  messages NON polis : une réponse d'un ou deux mots sans phrase (« Pseudo ? »), un
+  reproche (« Il fallait lire les CGV avant d'acheter »), une remarque désobligeante
+  (« Vous n'êtes pas client ici, cherchez ailleurs »).
 - Le message doit être cohérent avec la décision de remboursement (par exemple, ne pas
   annoncer un remboursement si la décision est "not_found" ou "not_eligible").
 - Si un remboursement a lieu, le message doit indiquer le montant remboursé.
