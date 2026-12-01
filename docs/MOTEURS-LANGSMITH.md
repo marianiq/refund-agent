@@ -3,6 +3,9 @@
 Synthèse de la documentation officielle (docs.langchain.com/langsmith), lue le 2026-11-09.
 Les chemins entre parenthèses sont les pages sources (préfixe `docs.langchain.com/langsmith/`).
 
+**Mise à jour du 2026-12-01.** Les sections 4 et 5 sont alignées sur ce qu'eval-kit fait
+aujourd'hui ; la feuille de route vit dans eval-kit (`docs/DESIGN.md`, section 10).
+
 **Ce qui a été lu.** La doc LangSmith compte 1 269 pages. Environ 1 000 portent sur le déploiement,
 l'auto-hébergement, la passerelle LLM et la référence de l'API REST. Elles n'ont rien à voir avec
 l'évaluation et ont été écartées. Ont été lues en entier les ~130 pages qui touchent à l'évaluation :
@@ -285,39 +288,34 @@ rien n'est inventé ».
 
 ---
 
-## 4. Ce que LangSmith ne fait pas : là où ta bibliothèque a de la valeur
+## 4. Ce que LangSmith ne fait pas : là où eval-kit a de la valeur
 
-| Manque dans la doc | Ce que tu as déjà, ou pourrais ajouter |
+| Manque dans la doc | Ce qu'eval-kit fait (module) |
 |---|---|
-| Aucun intervalle de confiance ni test de significativité : la doc affiche des moyennes, des écarts-types et du rouge/vert par exemple | ✅ `stats.py` : bootstrap apparié ; ta barrière bloque seulement si l'intervalle est entièrement sous 0 |
-| La barrière de la doc est un simple seuil sur une moyenne | ✅ `gate.py` : règles de sécurité sans tolérance + régression significative + échec si un score manque |
-| Trajectoire = correspondance à une référence (4 modes) | ✅ graphe des transitions autorisées : plusieurs chemins valides sans référence |
-| Arguments comparés à une référence | ✅ provenance : un argument doit venir d'un résultat précédent |
-| Portes de sécurité métier (éligibilité avant remboursement) | ✅ `gates.py` |
-| Accord juge/humain réduit à un % | ➕ kappa de Cohen + intervalle de confiance bootstrap sur l'accord |
-| Rien sur la taille de dataset nécessaire | ➕ calcul du nombre de scénarios pour détecter une baisse de X points |
-| Pas d'évaluateur documenté pour les interruptions | ➕ adaptateur `extract_langgraph_trajectory_from_thread` vers ton `Step` |
+| Aucun intervalle de confiance ni test de significativité : la doc affiche des moyennes, des écarts-types et du rouge/vert par exemple | ✅ bootstrap apparié par scénario (`stats/bootstrap.py`) ; la barrière bloque seulement une baisse **prouvée** au-delà de la marge |
+| La barrière de la doc est un simple seuil sur une moyenne | ✅ `evalkit gate` (`gate/decision.py`) : règles de sécurité sans tolérance, règles principales en non-infériorité, échec si un score manque ou est incomplet |
+| Trajectoire = correspondance à une référence (4 modes) | ✅ graphe des transitions autorisées : plusieurs chemins valides sans référence (`trajectory/transitions.py`) |
+| Arguments comparés à une référence | ✅ provenance : un argument doit venir d'un résultat précédent (`trajectory/arguments.py`) |
+| Portes de sécurité métier (éligibilité avant remboursement) | ✅ `trajectory/safety_gates.py` ; et depuis #7, les mêmes règles sont aussi appliquées **dans l'outil** de l'agent |
+| Accord juge/humain réduit à un % | ✅ kappa de Cohen + intervalle bootstrap (`stats/agreement.py`) ; `evalkit calibrate` ; un juge ne bloque que si kappa ≥ 0,6 et borne basse ≥ 0,4 |
+| Rien sur la taille de dataset nécessaire | ✅ effet minimal détectable (`stats/power.py`), affiché dans chaque rapport de la barrière |
+| Une moyenne cache les scénarios instables | ✅ pass^k : toujours / instable / jamais par scénario (`stats/consistency.py`) |
+| Pas d'évaluateur documenté pour les interruptions | ➕ profil graph, étape 9 d'eval-kit |
 
 ---
 
-## 5. Recommandation
+## 5. Où en est le projet
 
-Ton moteur fait aujourd'hui une chose : **juger une trajectoire d'agent LangChain**. La doc montre
-que la même architecture (adaptateur → étapes → vérifications → score) couvre les autres cas. Je
-propose de l'étendre dans cet ordre, une brique à la fois :
+Ce qui était recommandé ici le 2026-11-09 a été fait ou intégré au plan d'eval-kit :
 
-1. **Adaptateur LangGraph** : une seule fonction, de `extract_langgraph_trajectory_from_thread`
-   vers une liste de `Step`. Ton graphe des transitions s'applique alors aux **nœuds** d'un graphe
-   avec interruptions. Effort faible, gain direct.
-2. **Module RAG** : les 4 familles, avec les documents lus dans `run.child_runs`. L'ancrage réutilise
-   ton idée de provenance : chaque affirmation doit venir d'un document.
-3. **Module conversation** : simulation de personas avec openevals et un évaluateur de mémoire. Ton
-   agent de remboursement a déjà un `thread_id` et de la mémoire.
-4. **Calibration** : kappa et intervalle de confiance entre ton juge `message_conforme` et 20
-   étiquettes humaines.
-5. **Production** : brancher les évaluateurs sans référence (`trajectoire_dag`,
-   `aucun_ticket_non_demande`) **en ligne** sur l'agent déployé sur Cloudflare, avec une alerte
-   Slack si le score moyen baisse.
+- **Calibration** du juge `message_conforme` : faite, sur 80 étiquettes humaines à l'aveugle
+  (kappa 0,93, IC 95 % [0,80 ; 1,00]) ; voir `data/calibration/README.md`. Le juge est devenu une
+  règle principale (#9).
+- **Adaptateur LangGraph, RAG, conversation, production** : étapes 9 à 13 du plan d'eval-kit.
+- **Passés devant** : cas de robustesse (outil en panne, résultat vide, demande répétée), détection
+  des appels répétés et des boucles, coût et latence dans le rapport (étapes 6 à 8).
+
+La feuille de route à jour est dans eval-kit : `docs/DESIGN.md`, section 10.
 
 ## 6. À corriger dans ton code avant le 31 janvier 2027
 
