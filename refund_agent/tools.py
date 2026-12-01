@@ -22,7 +22,7 @@ def lookup_customer_purchases(username: str) -> dict:
     """
     purchases = CUSTOMERS.get(username.strip().lower())
     if purchases is None:
-        return {"found": False, "error": f"Client '{username}' introuvable."}
+        return {"found": False, "error": f"Aucun compte au nom de {username}. Excuse-toi et demande au client de vérifier son nom d'utilisateur"}
     return {"found": True, "username": username.lower(), "purchases": purchases}
 
 
