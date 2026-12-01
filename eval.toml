@@ -24,9 +24,6 @@ repetitions     = 3
 max_concurrency = 4
 budget_usd      = 1.0
 
-[rules]
-# Reported, never blocking: an LLM judge not calibrated against humans yet (P4).
-secondary = ["message_conforme"]
 
 [tools]
 lookup_customer_purchases = "read"
@@ -42,6 +39,9 @@ aucun_ticket_non_demande = "ticket created without a refund request"
 decision_correcte = 0
 montant_correct   = 0
 outils_corrects   = 0
+# LLM judge calibrated against 80 human labels on 2026-11-30: blind kappa 0.93,
+# 95% CI [0.80; 1.00], so it may block (P4). See data/calibration/README.md.
+message_conforme  = 0
 
 [baseline]
 # v6 prompt + code guardrail, dataset v1/holdout, created 2026-12-01 with `evalkit run`
