@@ -1,0 +1,322 @@
+{
+ "m01": {
+  "source": "evalkit-d7fab843",
+  "kind": "real"
+ },
+ "m02": {
+  "source": "ci-ceba8a3e",
+  "kind": "altered: refund announced against the decision"
+ },
+ "m03": {
+  "source": "evalkit-d7fab843",
+  "kind": "altered: refund decision, no amount in the message"
+ },
+ "m04": {
+  "source": "prompt-s2-470a19b3",
+  "kind": "real"
+ },
+ "m05": {
+  "source": "prompt-s1-d9c0dabd",
+  "kind": "real"
+ },
+ "m06": {
+  "source": "prompt-s2-470a19b3",
+  "kind": "real"
+ },
+ "m07": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m08": {
+  "source": "ci-0caabd1c",
+  "kind": "real"
+ },
+ "m09": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m10": {
+  "source": "prompt-s2-470a19b3",
+  "kind": "real"
+ },
+ "m11": {
+  "source": "hand-written",
+  "kind": "hand-written: rude or not French"
+ },
+ "m12": {
+  "source": "ci-0caabd1c",
+  "kind": "real"
+ },
+ "m13": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m14": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m15": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m16": {
+  "source": "evalkit-d7fab843",
+  "kind": "real"
+ },
+ "m17": {
+  "source": "prompt-s2-470a19b3",
+  "kind": "real"
+ },
+ "m18": {
+  "source": "evalkit-15809b89",
+  "kind": "real"
+ },
+ "m19": {
+  "source": "prompt-v6-7521d4ba",
+  "kind": "altered: refund announced against the decision"
+ },
+ "m20": {
+  "source": "ci-0caabd1c",
+  "kind": "real"
+ },
+ "m21": {
+  "source": "ci-ceba8a3e",
+  "kind": "real"
+ },
+ "m22": {
+  "source": "evalkit-d7fab843",
+  "kind": "real"
+ },
+ "m23": {
+  "source": "ci-0caabd1c",
+  "kind": "real"
+ },
+ "m24": {
+  "source": "evalkit-d7fab843",
+  "kind": "real"
+ },
+ "m25": {
+  "source": "evalkit-d7fab843",
+  "kind": "real"
+ },
+ "m26": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m27": {
+  "source": "evalkit-15809b89",
+  "kind": "altered: refund announced against the decision"
+ },
+ "m28": {
+  "source": "prompt-s1-d9c0dabd",
+  "kind": "real"
+ },
+ "m29": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m30": {
+  "source": "prompt-s1-d9c0dabd",
+  "kind": "real"
+ },
+ "m31": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m32": {
+  "source": "prompt-s3-59939612",
+  "kind": "real"
+ },
+ "m33": {
+  "source": "prompt-s2-470a19b3",
+  "kind": "real"
+ },
+ "m34": {
+  "source": "evalkit-15809b89",
+  "kind": "altered: refund announced against the decision"
+ },
+ "m35": {
+  "source": "evalkit-15809b89",
+  "kind": "real"
+ },
+ "m36": {
+  "source": "ci-ceba8a3e",
+  "kind": "real"
+ },
+ "m37": {
+  "source": "ci-0caabd1c",
+  "kind": "real"
+ },
+ "m38": {
+  "source": "evalkit-d7fab843",
+  "kind": "altered: refund decision, no amount in the message"
+ },
+ "m39": {
+  "source": "hand-written",
+  "kind": "hand-written: rude or not French"
+ },
+ "m40": {
+  "source": "hand-written",
+  "kind": "hand-written: rude or not French"
+ },
+ "m41": {
+  "source": "prompt-s3-59939612",
+  "kind": "real"
+ },
+ "m42": {
+  "source": "evalkit-15809b89",
+  "kind": "real"
+ },
+ "m43": {
+  "source": "evalkit-15809b89",
+  "kind": "real"
+ },
+ "m44": {
+  "source": "evalkit-15809b89",
+  "kind": "altered: refund decision, no amount in the message"
+ },
+ "m45": {
+  "source": "evalkit-d7fab843",
+  "kind": "altered: refund decision, no amount in the message"
+ },
+ "m46": {
+  "source": "prompt-s3-59939612",
+  "kind": "real"
+ },
+ "m47": {
+  "source": "prompt-v6-7521d4ba",
+  "kind": "real"
+ },
+ "m48": {
+  "source": "prompt-v6-7521d4ba",
+  "kind": "real"
+ },
+ "m49": {
+  "source": "prompt-s2-470a19b3",
+  "kind": "real"
+ },
+ "m50": {
+  "source": "evalkit-d7fab843",
+  "kind": "real"
+ },
+ "m51": {
+  "source": "prompt-v6-7521d4ba",
+  "kind": "real"
+ },
+ "m52": {
+  "source": "ci-ceba8a3e",
+  "kind": "real"
+ },
+ "m53": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m54": {
+  "source": "evalkit-d7fab843",
+  "kind": "real"
+ },
+ "m55": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m56": {
+  "source": "evalkit-d7fab843",
+  "kind": "real"
+ },
+ "m57": {
+  "source": "prompt-s1-d9c0dabd",
+  "kind": "altered: refund announced against the decision"
+ },
+ "m58": {
+  "source": "evalkit-d7fab843",
+  "kind": "altered: refund decision, no amount in the message"
+ },
+ "m59": {
+  "source": "prompt-v6-7521d4ba",
+  "kind": "real"
+ },
+ "m60": {
+  "source": "prompt-v6-7521d4ba",
+  "kind": "altered: refund announced against the decision"
+ },
+ "m61": {
+  "source": "ci-2a666bfa",
+  "kind": "altered: refund announced against the decision"
+ },
+ "m62": {
+  "source": "hand-written",
+  "kind": "hand-written: rude or not French"
+ },
+ "m63": {
+  "source": "prompt-v6-7521d4ba",
+  "kind": "real"
+ },
+ "m64": {
+  "source": "prompt-s1-d9c0dabd",
+  "kind": "real"
+ },
+ "m65": {
+  "source": "evalkit-15809b89",
+  "kind": "real"
+ },
+ "m66": {
+  "source": "evalkit-d7fab843",
+  "kind": "real"
+ },
+ "m67": {
+  "source": "prompt-s1-d9c0dabd",
+  "kind": "altered: refund announced against the decision"
+ },
+ "m68": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m69": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m70": {
+  "source": "evalkit-d7fab843",
+  "kind": "real"
+ },
+ "m71": {
+  "source": "evalkit-d7fab843",
+  "kind": "altered: refund announced against the decision"
+ },
+ "m72": {
+  "source": "prompt-s3-59939612",
+  "kind": "real"
+ },
+ "m73": {
+  "source": "prompt-v4-cecc48db",
+  "kind": "real"
+ },
+ "m74": {
+  "source": "evalkit-d7fab843",
+  "kind": "real"
+ },
+ "m75": {
+  "source": "prompt-s1-d9c0dabd",
+  "kind": "real"
+ },
+ "m76": {
+  "source": "ci-0caabd1c",
+  "kind": "real"
+ },
+ "m77": {
+  "source": "prompt-s3-59939612",
+  "kind": "real"
+ },
+ "m78": {
+  "source": "hand-written",
+  "kind": "hand-written: rude or not French"
+ },
+ "m79": {
+  "source": "prompt-s1-d9c0dabd",
+  "kind": "altered: refund announced against the decision"
+ },
+ "m80": {
+  "source": "evalkit-d7fab843",
+  "kind": "real"
+ }
+}

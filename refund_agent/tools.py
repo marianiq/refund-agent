@@ -6,6 +6,7 @@ from itertools import count
 from langchain_core.tools import tool
 
 from refund_agent.data import CUSTOMERS, REFERENCE_DATE, REFUND_WINDOW_DAYS
+from refund_agent.policy import is_within_window, refusal_reason
 
 _ticket_numbers = count(1)
 
@@ -21,7 +22,7 @@ def lookup_customer_purchases(username: str) -> dict:
     """
     purchases = CUSTOMERS.get(username.strip().lower())
     if purchases is None:
-        return {"found": False, "error": f"Client '{username}' introuvable."}
+        return {"found": False, "error": f"Aucun compte au nom de {username}. Excuse-toi et demande au client de vérifier son nom d'utilisateur"}
     return {"found": True, "username": username.lower(), "purchases": purchases}
 
 
@@ -36,7 +37,7 @@ def check_refund_eligibility(purchase_date: str) -> dict:
     return {
         "days_since_purchase": days,
         "refund_window_days": REFUND_WINDOW_DAYS,
-        "eligible": 0 <= days <= REFUND_WINDOW_DAYS,
+        "eligible": is_within_window(purchase_date),
     }
 
 
@@ -64,6 +65,10 @@ def create_refund_ticket(username: str, order_id: str, item: str, amount: float)
         item: nom de l'article remboursé
         amount: montant calculé par calculate_refund_amount
     """
+    # Business rules checked in code, whatever the model decided (see policy.py).
+    reason = refusal_reason(username, order_id, item, amount)
+    if reason is not None:
+        return {"refused": True, "error": f"Ticket refusé : {reason}."}
     ticket_id = f"RF-{next(_ticket_numbers):04d}"
     return {"ticket_id": ticket_id, "username": username, "order_id": order_id,
             "item": item, "amount": amount, "status": "créé"}
