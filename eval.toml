@@ -24,7 +24,6 @@ repetitions     = 3
 max_concurrency = 4
 budget_usd      = 1.0
 
-
 [tools]
 lookup_customer_purchases = "read"
 check_refund_eligibility  = "read"
