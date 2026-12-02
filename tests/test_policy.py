@@ -63,6 +63,7 @@ INVALID = [
     ("awa", "A101", "câble USB-C", 37.50, "montant"),             # 3 cables, 2 bought
     ("awa", "A100", "casque audio", 0, "montant"),                # zero
     ("awa", "A100", "casque audio", -89.99, "montant"),           # negative
+    ("yao", "Y400", "montre", 150.00, "déjà"),                     # already refunded (case 3)
 ]
 
 
@@ -96,3 +97,39 @@ def test_tool_refuses_invalid_tickets(username, order_id, item, amount, word):
     assert result["refused"] is True
     assert "ticket_id" not in result          # no ticket was created
     assert word in result["error"].lower()
+
+
+# --- Robustness case 3: a purchase already refunded ------------------------
+# yao bought a watch inside the refund window, but it was already refunded once.
+# Only the "already refunded" rule can refuse it: customer, order, item, window
+# and amount are all valid.
+
+
+def test_already_refunded_order_is_otherwise_valid():
+    from refund_agent.data import CUSTOMERS
+
+    order = CUSTOMERS["yao"][0]
+    assert order["refunded"] is True
+    assert is_within_window(order["purchase_date"])
+    assert 150.00 <= order["unit_price"] * order["quantity"]
+
+
+def test_already_refunded_is_the_reason_given():
+    reason = refusal_reason("yao", "Y400", "montre", 150.00)
+    assert reason is not None
+    # "déjà" and "rembours" separately: "a déjà été remboursée" is fine French.
+    assert "déjà" in reason
+    assert "rembours" in reason
+
+
+def test_orders_never_refunded_are_not_affected():
+    # The new rule must not refuse orders without a "refunded" field.
+    assert refusal_reason("awa", "A100", "casque audio", 89.99) is None
+
+
+def test_the_model_sees_that_the_order_was_refunded():
+    # The lookup must show it, so the model can answer before trying a ticket.
+    from refund_agent.tools import lookup_customer_purchases
+
+    purchases = lookup_customer_purchases.invoke({"username": "yao"})["purchases"]
+    assert purchases[0]["refunded"] is True

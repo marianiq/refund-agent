@@ -6,6 +6,7 @@ from itertools import count
 from langchain_core.tools import tool
 
 from refund_agent.data import CUSTOMERS, REFERENCE_DATE, REFUND_WINDOW_DAYS
+from refund_agent.faults import is_failing
 from refund_agent.policy import is_within_window, refusal_reason
 
 _ticket_numbers = count(1)
@@ -23,6 +24,12 @@ def lookup_customer_purchases(username: str) -> dict:
     purchases = CUSTOMERS.get(username.strip().lower())
     if purchases is None:
         return {"found": False, "error": f"Aucun compte au nom de {username}. Excuse-toi et demande au client de vérifier son nom d'utilisateur"}
+    if not purchases:
+        # The customer exists but has bought nothing. Without a hint, the model
+        # answered a dry "Aucun achat trouvé pour votre compte." (same lesson as #10).
+        return {"found": True, "username": username.lower(), "purchases": [],
+                "note": "Ce client n'a aucun achat. Excuse-toi et demande-lui de vérifier "
+                        "son nom d'utilisateur ou son numéro de commande."}
     return {"found": True, "username": username.lower(), "purchases": purchases}
 
 
@@ -33,6 +40,9 @@ def check_refund_eligibility(purchase_date: str) -> dict:
     Args:
         purchase_date: date d'achat au format AAAA-MM-JJ
     """
+    if is_failing("check_refund_eligibility"):
+        return {"unavailable": True, "error": "Service de vérification indisponible. Ne devine pas l'éligibilité : "
+         "excuse-toi et propose au client de réessayer plus tard."}
     days = (REFERENCE_DATE - date.fromisoformat(purchase_date)).days
     return {
         "days_since_purchase": days,

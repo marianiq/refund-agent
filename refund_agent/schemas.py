@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Decision = Literal["refund_issued", "not_eligible", "info_only", "need_more_info", "not_found"]
+Decision = Literal["refund_issued", "not_eligible", "info_only", "need_more_info", "not_found","temporary_error"]
 
 
 class RefundResponse(BaseModel):
@@ -13,7 +13,8 @@ class RefundResponse(BaseModel):
     decision: Decision = Field(
         description="refund_issued: ticket(s) créé(s) ; not_eligible: hors délai ; "
                     "info_only: simple question, aucun ticket ; need_more_info: il "
-                    "manque une information ; not_found: client ou article introuvable")
+                    "manque une information ; not_found: client ou article introuvable ; "
+                    "temporary_error: un outil est en panne, aucun ticket")
     refund_amount: float | None = Field(
         default=None, description="Montant total remboursé, si des tickets ont été créés")
     ticket_ids: list[str] = Field(default_factory=list, description="Tickets créés")

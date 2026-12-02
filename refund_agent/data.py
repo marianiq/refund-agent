@@ -26,4 +26,9 @@ CUSTOMERS = {
         {"order_id": "L301", "item": "souris", "unit_price": 24.90,
          "quantity": 1, "purchase_date": "2026-10-28"},
     ],
+    "nadia": [],
+    "yao": [
+        {"order_id": "Y400", "item": "montre", "unit_price": 150.00,
+         "quantity": 1, "purchase_date": "2026-10-25", "refunded": True},
+    ],
 }
