@@ -4,7 +4,7 @@ from dataclasses import asdict
 
 from eval_kit import Step
 
-from evaluation.ls_evals import pas_de_boucle
+from evaluation.checks import pas_de_boucle
 
 LOOKUP = Step("lookup_customer_purchases", {"username": "lina"}, {"found": True})
 CHECK = Step("check_refund_eligibility", {"purchase_date": "2026-10-28"}, {"eligible": True})
