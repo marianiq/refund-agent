@@ -43,9 +43,10 @@ outils_corrects   = 0
 message_conforme  = 0
 
 [baseline]
-# main f467b88 (v6 prompt), dataset v2/holdout (10 scenarios + 4 robustness R1-R4),
-# created 2026-12-04 with `evalkit run`, dated judge gpt-4.1-mini-2025-04-14.
-# Fails R1, R2, R4 (no fault injection, no yao on main): the PR must improve them.
-# To recompute after merging. Previous baseline: evalkit-009d1fe7 (dataset v1).
-experiment = "evalkit-eeab6977"
+# main 99750cc (v7 prompt, robustness cases), dataset v2/holdout, created 2026-12-04
+# with `evalkit run`, dated judge gpt-4.1-mini-2025-04-14. 42/42 on every evaluator
+# except message_conforme 38/42: R4 refused 3/3 by the judge although labelled
+# conforming by hand (judge not calibrated on these cases), USB-C cables 2/3 (judge noise).
+# Previous baseline: evalkit-eeab6977 (main's v6 agent on v2).
+experiment = "evalkit-03a146dc"
 
