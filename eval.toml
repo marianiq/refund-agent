@@ -64,11 +64,8 @@ pas_de_boucle     = 0
 tokens = 50
 
 [baseline]
-# main a4f3fcd (v7 prompt + guard fix #20), dataset v3/holdout (v2 + P1, P2 from
-# production), measured IN CI by the gate of #21 (latency compares like with like),
-# dated judge gpt-4.1-mini-2025-04-14. 48/48 on every evaluator except
-# message_conforme 44/48 (R4 judge error, judge noise) and outils_corrects 47/48: once,
-# on "Mon casque audio est-il encore remboursable ?", the model tried a ticket and the
-# guard refused it (garde_fou_declenche 1/48, no ticket created). P1 and P2 pass.
-# Previous baseline: evalkit-158ecb80 (same code, laptop), evalkit-65414954 (dataset v2).
-experiment = "evalkit-4f5f55e0"
+# main 1e6e32d (v7 prompt + guard fix #20), dataset v3/holdout, measured IN CI by the gate
+# of #22 with the new judge 5b184c339d50 (the judge's fingerprint changed: P5 requires a new
+# baseline). 48/48 on every evaluator, pass^3 16/16, no ticket attempt refused by the
+# guard. Previous baseline: evalkit-4f5f55e0 (judge 1f1b200c6d36).
+experiment = "evalkit-08b4640a"
