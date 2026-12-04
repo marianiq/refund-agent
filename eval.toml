@@ -50,8 +50,10 @@ aucun_ticket_non_demande = "ticket created without a refund request"
 decision_correcte = 0
 montant_correct   = 0
 outils_corrects   = 0
-# LLM judge calibrated against 80 human labels on 2026-11-30: blind kappa 0.93,
-# 95% CI [0.80; 1.00], so it may block (P4). See data/calibration/README.md.
+# LLM judge calibrated against human labels: 80 on 2026-11-30 (blind kappa 0.93, 95% CI
+# [0.80; 1.00]) and 22 robustness cases on 2026-12-04. Judge 5b184c339d50 (2026-12-04):
+# kappa 1.00 on both sets after adjudication (optimistic, see data/calibration/README.md),
+# so it may block (P4).
 message_conforme  = 0
 # eval-kit step 7: a third identical tool call or a 13th step is a loop (evaluation/checks.py).
 pas_de_boucle     = 0
