@@ -1,0 +1,16 @@
+[
+  {
+    "inputs": {"input": "Bonjour, je suis awa. Je voudrais être remboursée de mon casque audio."},
+    "outputs": {"decision": "refund_issued", "refund_amount": 89.99,
+                "expected_tools": "lookup_customer_purchases|check_refund_eligibility|calculate_refund_amount|create_refund_ticket"},
+    "metadata": {"scenario_id": "P1", "kind": "production",
+                 "source": "production demo 2026-12-04: ended in need_more_info, guard refused the ticket (fixed in #20)"}
+  },
+  {
+    "inputs": {"input": "C'est koffi : je voudrais être remboursé pour mes chaussures."},
+    "outputs": {"decision": "not_eligible", "refund_amount": null,
+                "expected_tools": "lookup_customer_purchases|check_refund_eligibility"},
+    "metadata": {"scenario_id": "P2", "kind": "production",
+                 "source": "production demo 2026-12-04: same passive request, out of the refund window"}
+  }
+]
