@@ -319,7 +319,8 @@ La feuille de route à jour est dans eval-kit : `docs/DESIGN.md`, section 10.
 
 ## 6. À corriger dans ton code avant le 31 janvier 2027
 
-- **`client.list_runs()` est obsolète.** La CI l'a d'ailleurs signalé dans `evaluation/comparer.py`.
+- **`client.list_runs()` est obsolète.** La CI l'avait signalé dans `evaluation/comparer.py` : **fait le 2026-12-04**,
+  le script lit maintenant les scores avec `experiment_scores` d'eval-kit (`runs.query`, puis les notes exécution par exécution).
   - Il faut le remplacer par `await client.runs.query(project_ids=[...], min_start_time=..., selects=[...])`.
   - Attention : sans `min_start_time`, la requête ne couvre que **les dernières 24 heures**.
   - Les noms de champs changent aussi (`project_name` disparaît au profit de `project_ids`) et la

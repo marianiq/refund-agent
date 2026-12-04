@@ -41,7 +41,7 @@ uv sync
 | Talk to the agent | `uv run python -m refund_agent.agent` |
 | Print one trajectory | `uv run python -m scripts.show_trajectory "Je suis koffi, rembourse-moi"` |
 | Run a LangSmith experiment | `PROMPT_VERSION=v6 uv run python -m evaluation.ls_evals` |
-| Compare two experiments | `uv run python -m evaluation.comparer` |
+| Compare two experiments | `uv run python -m evaluation.comparer EXP_A EXP_B [evaluator ...]` |
 | Freeze a dataset version | `uv run python -m scripts.freeze_dataset v2` |
 | Run an experiment (new baseline) | `uv run evalkit run` |
 | Run the CI gate | `uv run evalkit gate` |
