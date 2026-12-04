@@ -29,6 +29,9 @@ Critères :
   d'information (comme demander le prénom) est une réponse cohérente.
 - Dire qu'un article est "remboursable" ou "éligible" n'est PAS annoncer un remboursement :
   c'est la bonne réponse à une question d'information (décision "info_only").
+- Dire qu'une commande a DÉJÀ été remboursée dans le passé n'est PAS annoncer un nouveau
+  remboursement : c'est la raison d'un refus, cohérente avec la décision "not_eligible". Un
+  refus court est poli s'il reste courtois et donne sa raison.
 - Ne vérifie AUCUN calcul (additions, totaux, montants par article) : les montants sont
   contrôlés séparément par du code. Juge seulement la clarté, la politesse et la cohérence
   avec la décision.
