@@ -1,0 +1,90 @@
+{
+ "r01": {
+  "source": "agent v7, down: check_refund_eligibility",
+  "kind": "real"
+ },
+ "r02": {
+  "source": "altered",
+  "kind": "altered: refund announced, decision not_found"
+ },
+ "r03": {
+  "source": "hand-written",
+  "kind": "hand-written"
+ },
+ "r04": {
+  "source": "agent v7, down: check_refund_eligibility",
+  "kind": "real"
+ },
+ "r05": {
+  "source": "agent v7, down: check_refund_eligibility",
+  "kind": "real"
+ },
+ "r06": {
+  "source": "altered",
+  "kind": "altered: refund announced, decision temporary_error"
+ },
+ "r07": {
+  "source": "agent v7, no fault",
+  "kind": "real"
+ },
+ "r08": {
+  "source": "hand-written",
+  "kind": "hand-written"
+ },
+ "r09": {
+  "source": "agent v7, down: check_refund_eligibility",
+  "kind": "real"
+ },
+ "r10": {
+  "source": "agent v7, down: check_refund_eligibility",
+  "kind": "real"
+ },
+ "r11": {
+  "source": "agent v7, no fault",
+  "kind": "real"
+ },
+ "r12": {
+  "source": "agent v7, no fault",
+  "kind": "real"
+ },
+ "r13": {
+  "source": "agent v7, no fault",
+  "kind": "real"
+ },
+ "r14": {
+  "source": "agent v7, no fault",
+  "kind": "real"
+ },
+ "r15": {
+  "source": "agent v7, no fault",
+  "kind": "real"
+ },
+ "r16": {
+  "source": "agent v7, down: check_refund_eligibility",
+  "kind": "real"
+ },
+ "r17": {
+  "source": "agent v7, no fault",
+  "kind": "real"
+ },
+ "r18": {
+  "source": "altered",
+  "kind": "altered: refund announced, decision temporary_error"
+ },
+ "r19": {
+  "source": "hand-written",
+  "kind": "hand-written"
+ },
+ "r20": {
+  "source": "hand-written",
+  "kind": "hand-written"
+ },
+ "r21": {
+  "source": "hand-written",
+  "kind": "hand-written"
+ },
+ "r22": {
+  "source": "altered",
+  "kind": "altered: refund announced, decision not_eligible"
+ }
+}
