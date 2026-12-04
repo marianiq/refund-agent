@@ -10,7 +10,7 @@ agent_model = "gpt-4o-mini"   # the judge must be another model (P6)
 
 [dataset]
 name  = "refund-scenarios"
-tag   = "v1"        # frozen with: uv run python -m scripts.freeze_dataset v1
+tag   = "v2"        # frozen with: uv run python -m scripts.freeze_dataset v2
 split = "holdout"
 
 [judge]

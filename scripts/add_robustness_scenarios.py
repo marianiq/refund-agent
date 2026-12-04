@@ -19,12 +19,28 @@ DATASET = "refund-scenarios"
 JSON_FILE = Path(__file__).resolve().parents[1] / "data" / "robustness_scenarios.json"
 
 
-def new_examples(scenarios: list[dict], existing_inputs: set[str]) -> list[dict]:
+def scenario_key(inputs: dict) -> tuple:
+    """Identify a scenario by what the agent receives: the text AND the failing tools.
+
+    The same sentence with a tool down is another scenario (R2 reuses koffi's
+    sentence). Examples created before robustness have no "failing_tools": no tool down.
+
+    Args:
+        inputs: The inputs of a scenario or of a LangSmith example.
+
+    Returns:
+        (text, failing tools sorted as a tuple), e.g. ("Je suis koffi...", ("check_refund_eligibility",)).
+    """
+    # TROU : renvoie le tuple décrit dans la docstring.
+    return (inputs["input"], tuple(sorted(inputs.get("failing_tools", []))))
+
+
+def new_examples(scenarios: list[dict], existing_keys: set[tuple]) -> list[dict]:
     """Turn the scenarios not yet in the dataset into LangSmith examples.
 
     Args:
         scenarios: The content of robustness_scenarios.json.
-        existing_inputs: The "input" text of every example already in the dataset.
+        existing_keys: The scenario_key of every example already in the dataset.
 
     Returns:
         One dict per new scenario: {"inputs": ..., "outputs": ...,
@@ -32,10 +48,9 @@ def new_examples(scenarios: list[dict], existing_inputs: set[str]) -> list[dict]
     """
     examples = []
     for scenario in scenarios:
-        # TROU 1 : si le texte du client est déjà dans le dataset, passe au suivant.
-        if scenario["inputs"]["input"] in existing_inputs:
+        # Skip a scenario already in the dataset (same text and same failing tools).
+        if scenario_key(scenario["inputs"]) in existing_keys:
             continue
-        # TROU 2 : ajoute à `examples` le dict décrit dans la docstring.
         examples.append({
             "inputs": scenario["inputs"],
             "outputs": scenario["outputs"],
@@ -50,7 +65,7 @@ def main() -> None:
     load_dotenv()
     client = Client()
     scenarios = json.loads(JSON_FILE.read_text())
-    existing = {ex.inputs["input"] for ex in client.list_examples(dataset_name=DATASET)}
+    existing = {scenario_key(ex.inputs) for ex in client.list_examples(dataset_name=DATASET)}
 
     examples = new_examples(scenarios, existing)
     if not examples:
