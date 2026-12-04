@@ -10,7 +10,7 @@ agent_model = "gpt-4o-mini"   # the judge must be another model (P6)
 
 [dataset]
 name  = "refund-scenarios"
-tag   = "v2"        # frozen with: uv run python -m scripts.freeze_dataset v2
+tag   = "v3"        # v2 + P1, P2 from production (evalkit dataset push data/production_scenarios.json --tag v3)
 split = "holdout"
 
 [judge]
@@ -62,9 +62,10 @@ pas_de_boucle     = 0
 tokens = 50
 
 [baseline]
-# main d95aa47 (v7 prompt), dataset v2/holdout, measured IN CI by the gate of #16
-# (so latency compares like with like), dated judge gpt-4.1-mini-2025-04-14.
-# 42/42 on every evaluator except message_conforme 38/42 (R4 judge error 3/3, USB-C
-# cables 2/3 judge noise); pas_de_boucle 42/42; about 5 000 tokens per run.
-# Previous baseline: evalkit-03a146dc (same agent, laptop, no pas_de_boucle score).
-experiment = "evalkit-65414954"
+# main a4f3fcd (v7 prompt + guard fix #20), dataset v3/holdout (v2 + P1, P2 from
+# production), created 2026-12-04 with `evalkit run` on a laptop, dated judge
+# gpt-4.1-mini-2025-04-14. 48/48 on every evaluator except message_conforme 43/48
+# (R4 judge error, judge noise). P1 and P2 pass. To be replaced by the CI experiment
+# of this PR's gate (latency compares like with like).
+# Previous baseline: evalkit-65414954 (dataset v2).
+experiment = "evalkit-158ecb80"
