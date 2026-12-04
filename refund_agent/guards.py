@@ -18,10 +18,14 @@ GUARDED_TOOL = "create_refund_ticket"
 
 # An explicit request: a form of the verb "rembourser" ("rembourse-moi", "remboursez",
 # "me faire rembourser"), or a wish verb followed by "remboursement" ("je demande
-# le remboursement"). "remboursable" and "le remboursement est-il possible ?" do not match.
+# le remboursement") or by "être remboursé(e)" ("je voudrais être remboursée").
+# "remboursable", "le remboursement est-il possible ?" and a past refund ("ma montre
+# a déjà été remboursée") do not match.
+_WISH = r"\b(veux|voudrais|souhaite|souhaiterais|aimerais|demande|exige)\b[^.?!]{0,60}"
 _REQUEST = re.compile(
     r"\brembours(e|ez|er)\b"
-    r"|\b(veux|voudrais|souhaite|souhaiterais|demande|exige)\b[^.?!]{0,60}\bremboursement\b",
+    rf"|{_WISH}\bremboursement\b"
+    rf"|{_WISH}\bêtre\s+rembours(é|ée|és|ées)\b",
     re.IGNORECASE,
 )
 

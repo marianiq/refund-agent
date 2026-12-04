@@ -25,6 +25,13 @@ REQUESTS = [
     "Bonjour, je veux me faire rembourser ma dernière commande.",
     "Remboursez-moi s'il vous plaît.",
     "Je demande le remboursement de ma commande A100.",
+    # Passive forms, missed until 2026-12-04: found by the production demo, where the
+    # v7 agent ended in need_more_info because the guard refused the ticket.
+    "Bonjour, je suis awa. Je voudrais être remboursée de mon casque audio.",
+    "C'est koffi : je voudrais être remboursé pour mes chaussures.",
+    "J'aimerais être remboursée pour la souris.",
+    "Je souhaite être remboursé de ma commande A100.",
+    "Je veux être remboursée, s'il vous plaît.",
 ]
 
 QUESTIONS = [
@@ -32,6 +39,10 @@ QUESTIONS = [
     "Le remboursement est-il possible pour mon clavier ?",
     "Quelle est votre politique de remboursement ?",
     "Bonjour, je suis awa.",
+    # A past refund, or a question about being refunded, is not a request.
+    "Ma montre a déjà été remboursée.",
+    "Est-ce que je serai remboursée si je renvoie le casque ?",
+    "Ai-je été remboursé pour la commande Y400 ?",
 ]
 
 
