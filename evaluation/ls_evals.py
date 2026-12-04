@@ -1,12 +1,8 @@
-import uuid
 
-from dotenv import load_dotenv
 from eval_kit.judges import Judge
-from langchain.messages import AIMessage, ToolMessage
 from langsmith import Client
 
-from refund_agent.agent import PROMPT_VERSION, ask, build_agent
-from refund_agent.faults import failing_tools
+from refund_agent.agent import PROMPT_VERSION, build_agent
 
 # Judge model: dated (P5) and not the agent's gpt-4o-mini (P6). It must equal
 # [judge] model in eval.toml: evalkit refuses to run otherwise.
@@ -38,9 +34,9 @@ Critères :
   avec la décision.
 verdict true seulement si TOUS les critères sont respectés.""")
 
-from dataclasses import asdict
-from eval_kit import Step, evaluate_trajectory, from_langchain_messages
+from eval_kit import Step, evaluate_trajectory
 from evaluation.checks import pas_de_boucle
+from evaluation.running import run_scenario
 from evaluation.config_trajectoire import TRANSITIONS, ARGUMENTS, GATES
 
 agent = build_agent()
@@ -94,39 +90,13 @@ def message_conforme(outputs) -> dict:
 message_conforme.judge = MESSAGE_OK
 
 
-def our_tools(messages) -> list[str]:
-    """Reconstruit la liste des outils appelés à partir des messages de l'agent."""
-    calls = []
-    for message in messages:
-        if isinstance(message, AIMessage):
-            for call in message.tool_calls:
-                calls.append(call["name"])
-    return calls
-
-def ticket_results(steps) -> tuple[int, int]:
-    """Count created tickets and tickets refused by the guardrail, from the trajectory."""
-    tickets = [s for s in steps if s.tool == "create_refund_ticket" and isinstance(s.result, dict)]
-    created = sum(1 for s in tickets if "ticket_id" in s.result)
-    refused = sum(1 for s in tickets if s.result.get("refused") is True)
-    return created, refused
-
-
 def target(inputs: dict) -> dict:
-    """Run the agent on one scenario and return everything the evaluators need."""
-    with failing_tools(inputs.get("failing_tools", [])):
-        result = ask(agent, inputs["input"], thread_id=str(uuid.uuid4()))
-    reponse = result["structured_response"]
-    steps = from_langchain_messages(result["messages"])
-    created, refused = ticket_results(steps)
-    return {
-        "decision": reponse.decision,
-        "refund_amount": reponse.refund_amount,
-        "tools": our_tools(result["messages"]),
-        "message": reponse.message,
-        "steps": [asdict(s) for s in steps],
-        "tickets_created": created,
-        "tickets_refused": refused,
-    }
+    """Run the agent on one scenario and return everything the evaluators need.
+
+    A run that hits the recursion limit is scored as the agent's failure, not left
+    without scores (see evaluation/running.py).
+    """
+    return run_scenario(agent, inputs)
 
 
 def garde_fou_declenche(outputs) -> dict:
