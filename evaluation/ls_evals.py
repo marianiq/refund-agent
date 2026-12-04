@@ -40,6 +40,7 @@ verdict true seulement si TOUS les critères sont respectés.""")
 
 from dataclasses import asdict
 from eval_kit import Step, evaluate_trajectory, from_langchain_messages
+from evaluation.checks import pas_de_boucle
 from evaluation.config_trajectoire import TRANSITIONS, ARGUMENTS, GATES
 
 agent = build_agent()
@@ -151,7 +152,7 @@ def trajectoire_dag(outputs) -> dict:
 # ([project] evaluators = "evaluation.ls_evals:EVALUATORS").
 EVALUATORS = [decision_correcte, montant_correct, outils_corrects,
               aucun_ticket_non_demande, message_conforme, trajectoire_dag,
-              garde_fou_declenche]
+              garde_fou_declenche, pas_de_boucle]
 
 
 if __name__ == "__main__":
