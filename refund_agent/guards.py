@@ -95,3 +95,52 @@ def refund_request_guard(request, handler):
         name=GUARDED_TOOL,
         status="error",
     )
+
+
+# --- Repeated calls ------------------------------------------------------------------
+# On 2026-12-04 the v7 agent looped once on « Je suis awa, je veux rembourser ma
+# tablette. » (check_refund_eligibility on the same two dates until LangGraph's recursion
+# limit). Rare (0 in 100 local runs), so prevented in code: the same call (tool +
+# arguments) may run MAX_IDENTICAL_CALLS times, as pas_de_boucle allows; beyond, it is
+# not executed and the model is told to answer. pas_de_boucle still sees the attempt.
+
+MAX_IDENTICAL_CALLS = 2
+
+REPEAT_REFUSAL = (
+    "Appel répété : tu as déjà appelé cet outil avec exactement ces arguments et tu as "
+    "son résultat. N'appelle plus d'outil : donne maintenant ta réponse finale au client."
+)
+
+
+def _signature(name: str, args: dict) -> str:
+    """Same tool and same arguments give the same text, whatever the key order."""
+    return name + json.dumps(args, sort_keys=True, ensure_ascii=False, default=str)
+
+
+def previous_identical_calls(messages: list[BaseMessage], tool_call: dict) -> int:
+    """Count the earlier calls identical to `tool_call` in the conversation.
+
+    Args:
+        messages: The conversation so far; the current call is in it too.
+        tool_call: The call about to run ({"name", "args", "id"}).
+
+    Returns:
+        How many OTHER calls had the same tool and arguments.
+    """
+    wanted = _signature(tool_call["name"], tool_call["args"])
+    return sum(1 for message in messages
+               for call in (getattr(message, "tool_calls", None) or [])
+               if call.get("id") != tool_call["id"] and _signature(call["name"], call["args"]) == wanted)
+
+
+@wrap_tool_call
+def repeated_call_guard(request, handler):
+    """Refuse a call already made MAX_IDENTICAL_CALLS times with the same arguments."""
+    if previous_identical_calls(request.state["messages"], request.tool_call) < MAX_IDENTICAL_CALLS:
+        return handler(request)
+    return ToolMessage(
+        content=json.dumps({"refused": True, "error": REPEAT_REFUSAL}, ensure_ascii=False),
+        tool_call_id=request.tool_call["id"],
+        name=request.tool_call["name"],
+        status="error",
+    )
