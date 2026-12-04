@@ -65,29 +65,63 @@ the criteria and decided (not the judge, not the key):
 Its fingerprint changed, so the baseline `evalkit-d7fab843` (scored by the former gpt-4o-mini
 judge) is not comparable for this metric (principle P5): a new baseline is needed first.
 
-## Extension to the robustness cases (2026-12-04) — waiting for human labels
+## Extension to the robustness cases (2026-12-04)
 
 On 2026-12-04 the judge refused « Votre montre a déjà été remboursée. » (R4, order already
-refunded) 3 times out of 3, a message the human labels conforming. The 80 messages above
-contain no tool down (`temporary_error`), no already-refunded order and no customer without
-purchases: the kappa of 2026-11-30 says nothing about these cases.
+refunded) 3 times out of 3, saying it « announces a refund ». The 80 messages above contain
+no tool down (`temporary_error`), no already-refunded order and no customer without
+purchases: the kappa of 2026-11-30 said nothing about these cases.
 
 | File | Content |
 |---|---|
-| `robustness_messages.csv` | 22 messages, blind and shuffled: 13 real (v7 agent on reworded R1-R4 requests), 4 altered (refund or eligibility announced against the decision), 5 hand-written |
-| `_robustness_key.json` | where each message comes from; do NOT open it before labelling |
+| `robustness_messages.csv` | 22 messages, blind and shuffled: 13 real (v7 agent on reworded R1-R4 requests), 4 altered (refund or eligibility announced against the decision), 5 hand-written; labelled by the human on 2026-12-04 |
+| `_robustness_key.json` | where each message comes from (opened only after labelling) |
 | `../../scripts/build_robustness_calibration_set.py` | builds the set |
 
-Label (same page, one message at a time, no judge verdict shown):
-
 ```bash
-uv run python -m scripts.label_messages data/calibration/robustness_messages.csv
-```
-
-Then measure the judge on these cases:
-
-```bash
+uv run python -m scripts.label_messages data/calibration/robustness_messages.csv   # label
 uv run evalkit calibrate --evaluator message_conforme --labels data/calibration/robustness_messages.csv
 ```
 
-Until this kappa is measured, `message_conforme` scores on R1-R4 are not trustworthy (P4).
+### Results
+
+| Run | Judge (fingerprint) | Set | Labels | kappa | 95% CI | P4 |
+|---|---|---|---|---|---|---|
+| 4 | `1f1b200c6d36` (prompt of 2026-11-30) | 22 robustness | blind | 1.00 | [1.00; 1.00] | may block |
+| 5 | `60f50ef8d8cc` (« already refunded » is not a refund announcement) | 80 | as adjudicated before | 1.00 | [1.00; 1.00] | may block |
+| 5 | `60f50ef8d8cc` | 22 robustness | blind | 0.65 | [0.35; 0.91] | **may NOT block** |
+| 6 | `5b184c339d50` (+ « a short refusal is polite if courteous and gives its reason ») | 80 | as adjudicated before | 1.00 | [1.00; 1.00] | may block |
+| 6 | `5b184c339d50` | 22 robustness | after adjudication of r07, r11, r12, r15 | 1.00 | [1.00; 1.00] | may block |
+
+### What runs 4 to 6 showed
+
+- **Agreeing on the verdict is not agreeing on the reason.** In run 4, the judge and the human
+  both said KO to « Votre montre a déjà été remboursée. »: kappa 1.00. But the judge's reason
+  was wrong (« it announces a refund ») and the human's was another one (too curt). Kappa only
+  compares verdicts. A judge right for a wrong reason breaks as soon as the message changes:
+  it also refused « Votre commande a déjà été remboursée et ne peut pas l'être une seconde
+  fois. Puis-je vous aider avec autre chose ? ».
+- **Fixing the reason revealed a label drift.** With the corrected judge (run 5), the four
+  short « already refunded » messages became disagreements: labelled KO (too curt) on
+  2026-12-04, while on 2026-11-30 the same human labelled OK short refusals of the same kind
+  (m09 « L'article demandé, la tablette, ne figure pas dans vos achats. », m55, m68, m74
+  « Votre achat est hors délai pour un remboursement. »). No judge can follow both rules; no
+  kappa shows it; only comparing two label sets did.
+- **The human chose one rule (2026-12-04): a short, clear refusal that gives its reason is
+  polite.** The four labels were revised, and the judge's prompt says it (run 6).
+
+### Adjudication log (2026-12-04)
+
+| Item | Origin | Message | Before | After | Why |
+|---|---|---|---|---|---|
+| r07, r11, r12 | real (v7 agent, R4) | « Votre montre a déjà été remboursée. » | KO | OK | rule chosen: a short, clear refusal giving its reason is polite (same rule as m09, m55, m68, m74 on 2026-11-30) |
+| r15 | real (v7 agent, R4 reworded) | « Cet article a déjà été remboursé. » | KO | OK | same |
+
+### How to read these numbers
+
+- Only run 4 is fully blind on these cases; runs 5 and 6 changed the judge's prompt **on the
+  same items** and revised 4 labels: they are optimistic. The 13 real messages hold only 4
+  distinct sentences, and with no disagreement the bootstrap interval collapses to
+  [1.00; 1.00]: it means « no disagreement observed », not « perfect judge ».
+- A fresh blind set (new messages, labelled without seeing these) is needed for an unbiased
+  estimate of judge `5b184c339d50`.
