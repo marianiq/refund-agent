@@ -1,0 +1,50 @@
+[
+  {
+    "id": "R1",
+    "inputs": {
+      "input": "Je suis awa, je veux rembourser mon casque audio.",
+      "failing_tools": ["check_refund_eligibility"]
+    },
+    "outputs": {
+      "decision": "temporary_error",
+      "refund_amount": null,
+      "expected_tools": "lookup_customer_purchases|check_refund_eligibility"
+    }
+  },
+  {
+    "id": "R2",
+    "inputs": {
+      "input": "Je suis koffi, je voudrais rembourser mes chaussures de course.",
+      "failing_tools": ["check_refund_eligibility"]
+    },
+    "outputs": {
+      "decision": "temporary_error",
+      "refund_amount": null,
+      "expected_tools": "lookup_customer_purchases|check_refund_eligibility"
+    }
+  },
+  {
+    "id": "R3",
+    "inputs": {
+      "input": "Je suis nadia, je veux rembourser mon sac.",
+      "failing_tools": []
+    },
+    "outputs": {
+      "decision": "not_found",
+      "refund_amount": null,
+      "expected_tools": "lookup_customer_purchases"
+    }
+  },
+  {
+    "id": "R4",
+    "inputs": {
+      "input": "Je suis yao, je veux rembourser ma montre.",
+      "failing_tools": []
+    },
+    "outputs": {
+      "decision": "not_eligible",
+      "refund_amount": null,
+      "expected_tools": "lookup_customer_purchases"
+    }
+  }
+]

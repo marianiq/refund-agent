@@ -1,10 +1,12 @@
-from dotenv import load_dotenv
-from langchain.messages import ToolMessage, AIMessage
-from refund_agent.agent import ask, build_agent
 import uuid
-from langsmith import Client
-from refund_agent.agent import PROMPT_VERSION
+
+from dotenv import load_dotenv
 from eval_kit.judges import Judge
+from langchain.messages import AIMessage, ToolMessage
+from langsmith import Client
+
+from refund_agent.agent import PROMPT_VERSION, ask, build_agent
+from refund_agent.faults import failing_tools
 
 # Judge model: dated (P5) and not the agent's gpt-4o-mini (P6). It must equal
 # [judge] model in eval.toml: evalkit refuses to run otherwise.
@@ -110,7 +112,8 @@ def ticket_results(steps) -> tuple[int, int]:
 
 def target(inputs: dict) -> dict:
     """Run the agent on one scenario and return everything the evaluators need."""
-    result = ask(agent, inputs["input"], thread_id=str(uuid.uuid4()))
+    with failing_tools(inputs.get("failing_tools", [])):
+        result = ask(agent, inputs["input"], thread_id=str(uuid.uuid4()))
     reponse = result["structured_response"]
     steps = from_langchain_messages(result["messages"])
     created, refused = ticket_results(steps)

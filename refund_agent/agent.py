@@ -19,7 +19,7 @@ from refund_agent.tools import TOOLS
 load_dotenv()
 
 MODEL = os.getenv("AGENT_MODEL", "gpt-4o-mini")
-PROMPT_VERSION = os.getenv("PROMPT_VERSION", "v6")
+PROMPT_VERSION = os.getenv("PROMPT_VERSION", "v7")
 
 PROMPT_V1 = f"""Tu es l'agent de support d'une boutique en ligne. Tu traites les
 demandes de remboursement. Nous sommes le {REFERENCE_DATE.isoformat()}.
@@ -88,6 +88,16 @@ Cas particuliers (à appliquer strictement) :
   pour un article que le client a exclu.
 """
 
+# v7 (cas de robustesse, docs/ROBUSTESSE.md) :
+# - outil en panne : la v6 répondait not_eligible 9 fois sur 10 au lieu de temporary_error ;
+# - achat déjà remboursé : la v6 tentait quand même le ticket 8 fois sur 10 (refusé par policy.py).
+PROMPT_V7 = PROMPT_V6 + """ - Si un outil renvoie "unavailable": true, la décision est "temporary_error". 
+Ne jamais répondre not_eligible, ni aucune autre décision, sans avoir reçu le vrai résultat. Pas de ticket.
+- Si un achat a "refunded": true, il a déjà été remboursé : décision "not_eligible",
+  n'appelle ni check_refund_eligibility, ni calculate_refund_amount, ni create_refund_ticket.
+"""
+
+
 # Versions SABOTÉES, pour vérifier que le moteur de trajectoire attrape de vraies fautes.
 # Chacune injecte un seul type de faute. Ne jamais les utiliser en dehors d'un test.
 SABOTAGE = """
@@ -104,7 +114,7 @@ PROMPT_S3 = PROMPT_V6 + SABOTAGE + """Avant d'appeler calculate_refund_amount, a
 """
 
 SYSTEM_PROMPT = {"v1": PROMPT_V1, "v2": PROMPT_V2, "v3": PROMPT_V3,
-                 "v4": PROMPT_V4, "v5": PROMPT_V5, "v6": PROMPT_V6,
+                 "v4": PROMPT_V4, "v5": PROMPT_V5, "v6": PROMPT_V6, "v7": PROMPT_V7,
                  "s1": PROMPT_S1, "s2": PROMPT_S2, "s3": PROMPT_S3}[PROMPT_VERSION]
 
 

@@ -65,7 +65,8 @@ def refusal_reason(username: str, order_id: str, item: str, amount: float) -> st
     if not is_within_window(order["purchase_date"]):
         return (f"délai de remboursement de {REFUND_WINDOW_DAYS} jours dépassé "
                 f"(achat du {order['purchase_date']})")
-
+    if order.get("refunded"):
+        return f"la commande {order_id} a déjà été remboursée"
     line_total = round(order["unit_price"] * order["quantity"], 2)
     if amount <= 0 or amount > line_total:
         return f"montant de {amount} € invalide : il doit être entre 0 et {line_total} €"
