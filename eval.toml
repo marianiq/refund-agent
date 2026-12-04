@@ -43,8 +43,9 @@ outils_corrects   = 0
 message_conforme  = 0
 
 [baseline]
-# v6 prompt + code guardrail, dataset v1/holdout, created 2026-12-01 with `evalkit run`
-# on main c090a20, scored by the dated judge gpt-4.1-mini-2025-04-14 (prompt
-# fingerprint 1f1b200c6d36). 30/30 on every evaluator, pass^3 10/10.
-# Previous baseline: evalkit-d7fab843 (2026-11-09, former gpt-4o-mini judges).
-experiment = "evalkit-009d1fe7"
+# main f467b88 (v6 prompt), dataset v2/holdout (10 scenarios + 4 robustness R1-R4),
+# created 2026-12-04 with `evalkit run`, dated judge gpt-4.1-mini-2025-04-14.
+# Fails R1, R2, R4 (no fault injection, no yao on main): the PR must improve them.
+# To recompute after merging. Previous baseline: evalkit-009d1fe7 (dataset v1).
+experiment = "evalkit-eeab6977"
+
