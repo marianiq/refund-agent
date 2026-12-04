@@ -39,7 +39,7 @@ Critères :
 verdict true seulement si TOUS les critères sont respectés.""")
 
 from dataclasses import asdict
-from eval_kit import Step, evaluate_trajectory, from_langchain_messages
+from eval_kit import Step, check_loops, evaluate_trajectory, from_langchain_messages
 from evaluation.config_trajectoire import TRANSITIONS, ARGUMENTS, GATES
 
 agent = build_agent()
@@ -147,11 +147,23 @@ def trajectoire_dag(outputs) -> dict:
             }
 
 
+def pas_de_boucle(outputs) -> dict:
+    """Code: no call repeated with the same arguments more than twice, at most 12 steps.
+
+    Twice is legitimate: lina's two items share one purchase date, so the agent may
+    check that date twice. A third identical call, or a 13th step, is a loop.
+    """
+    steps = [Step(**d) for d in outputs["steps"]]
+    faults = [v["reason"] for v in check_loops(steps, max_identical=2, max_steps=12) if not v["valid"]]
+    return {"key": "pas_de_boucle", "score": 0 if faults else 1,
+            "comment": " ; ".join(faults) if faults else "no loop"}
+
+
 # Every evaluator of the project: eval.toml points to this list
 # ([project] evaluators = "evaluation.ls_evals:EVALUATORS").
 EVALUATORS = [decision_correcte, montant_correct, outils_corrects,
               aucun_ticket_non_demande, message_conforme, trajectoire_dag,
-              garde_fou_declenche]
+              garde_fou_declenche, pas_de_boucle]
 
 
 if __name__ == "__main__":
