@@ -64,3 +64,30 @@ the criteria and decided (not the judge, not the key):
 
 Its fingerprint changed, so the baseline `evalkit-d7fab843` (scored by the former gpt-4o-mini
 judge) is not comparable for this metric (principle P5): a new baseline is needed first.
+
+## Extension to the robustness cases (2026-12-04) — waiting for human labels
+
+On 2026-12-04 the judge refused « Votre montre a déjà été remboursée. » (R4, order already
+refunded) 3 times out of 3, a message the human labels conforming. The 80 messages above
+contain no tool down (`temporary_error`), no already-refunded order and no customer without
+purchases: the kappa of 2026-11-30 says nothing about these cases.
+
+| File | Content |
+|---|---|
+| `robustness_messages.csv` | 22 messages, blind and shuffled: 13 real (v7 agent on reworded R1-R4 requests), 4 altered (refund or eligibility announced against the decision), 5 hand-written |
+| `_robustness_key.json` | where each message comes from; do NOT open it before labelling |
+| `../../scripts/build_robustness_calibration_set.py` | builds the set |
+
+Label (same page, one message at a time, no judge verdict shown):
+
+```bash
+uv run python -m scripts.label_messages data/calibration/robustness_messages.csv
+```
+
+Then measure the judge on these cases:
+
+```bash
+uv run evalkit calibrate --evaluator message_conforme --labels data/calibration/robustness_messages.csv
+```
+
+Until this kappa is measured, `message_conforme` scores on R1-R4 are not trustworthy (P4).

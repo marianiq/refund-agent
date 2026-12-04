@@ -1,8 +1,10 @@
 """Local labelling page: label each agent message OK or KO, one at a time.
 
     uv run python -m scripts.label_messages            # then open http://127.0.0.1:8766
+    uv run python -m scripts.label_messages data/calibration/robustness_messages.csv
 
-Every click is saved at once in data/calibration/message_conforme.csv (column `human`),
+Every click is saved at once in the CSV (default data/calibration/message_conforme.csv,
+column `human`),
 so you can stop and come back. Keyboard: O = OK, K = KO, left/right arrows = navigate.
 The page never shows the judge's verdict nor where a message comes from (blind labelling).
 Standard library only; listens on 127.0.0.1, so nothing leaves the machine.
@@ -10,6 +12,7 @@ Standard library only; listens on 127.0.0.1, so nothing leaves the machine.
 
 import csv
 import json
+import sys
 import os
 import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -202,7 +205,10 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    """Start the local labelling server."""
+    """Start the local labelling server, on the CSV given as argument if any."""
+    global CSV_FILE
+    if len(sys.argv) > 1:
+        CSV_FILE = Path(sys.argv[1]).resolve()
     if not CSV_FILE.exists():
         raise SystemExit(f"{CSV_FILE} not found: run `uv run python -m scripts.build_calibration_set` first")
     print(f"Labelling page: http://{HOST}:{PORT}  (Ctrl+C to stop)")
