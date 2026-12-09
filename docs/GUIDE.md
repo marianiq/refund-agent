@@ -19,6 +19,11 @@ PROMPT_VERSION=v1 uv run evaluate.py           # rejouer une ancienne version
 complet, les 3 autres ~0,04 $. Pendant que tu itères, lance une métrique à la fois.
 `JUDGE_MODEL=gpt-4o-mini` est 15× moins cher mais donne des scores trompeurs (voir §5).
 
+> Depuis le 2026-12-09, le juge par défaut est `gpt-5.4-mini-2026-03-17` avec le raisonnement
+> « low » : OpenAI arrête `gpt-4.1` et `gpt-4o-mini` le 14 janvier 2027. Un passage complet
+> coûte environ 0,85 $. Les chiffres de ce guide restent ceux du 2026-11-02 ; les mesures du
+> nouveau juge sont dans [MODELES.md](MODELES.md).
+
 ---
 
 ## 1. L'agent (`data.py`, `tools.py`, `schemas.py`, `agent.py`)
