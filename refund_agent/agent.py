@@ -18,7 +18,16 @@ from refund_agent.tools import TOOLS
 
 load_dotenv()
 
-MODEL = os.getenv("AGENT_MODEL", "gpt-4o-mini")
+# gpt-5.6-luna since 2026-12-09: OpenAI shuts gpt-4o-mini down on 2027-01-14. Five models
+# were measured with the same prompt (docs/MODELES.md). gpt-6-luna, the replacement OpenAI
+# names and the cheapest, was refused: on 48 runs of the frozen dataset it crashed once
+# (empty structured answer) and called lookup_customer_purchases twice in a row in two runs,
+# which trajectoire_dag forbids. gpt-5.6-luna gave 144 clean runs out of 144, at a price
+# close to gpt-4o-mini's.
+# These models reason by default; with reasoning on they refuse temperature 0 and, on
+# Chat Completions, tool calls. REASONING_EFFORT "none" turns reasoning off.
+MODEL = os.getenv("AGENT_MODEL", "gpt-5.6-luna")
+REASONING_EFFORT = os.getenv("AGENT_REASONING_EFFORT", "none")
 PROMPT_VERSION = os.getenv("PROMPT_VERSION", "v7")
 
 PROMPT_V1 = f"""Tu es l'agent de support d'une boutique en ligne. Tu traites les
@@ -125,10 +134,20 @@ SYSTEM_PROMPT = {"v1": PROMPT_V1, "v2": PROMPT_V2, "v3": PROMPT_V3,
                  "s1": PROMPT_S1, "s2": PROMPT_S2, "s3": PROMPT_S3, "s4": PROMPT_S4, "s5": PROMPT_S5}[PROMPT_VERSION]
 
 
+def build_model() -> ChatOpenAI:
+    """The agent's model, at temperature 0 whenever the model accepts it."""
+    if not REASONING_EFFORT:                 # a model without reasoning (the gpt-4 family)
+        return ChatOpenAI(model=MODEL, temperature=0)
+    if REASONING_EFFORT == "none":
+        return ChatOpenAI(model=MODEL, temperature=0, reasoning_effort="none")
+    # Reasoning on: the model refuses temperature 0, and calls tools on the Responses API only.
+    return ChatOpenAI(model=MODEL, reasoning_effort=REASONING_EFFORT, use_responses_api=True)
+
+
 def build_agent():
     """Construit l'agent avec ses outils, sa mémoire et son format de réponse."""
     return create_agent(
-        model=ChatOpenAI(model=MODEL, temperature=0),
+        model=build_model(),
         tools=TOOLS,
         system_prompt=SYSTEM_PROMPT,
         # Garde-fou en code : pas de ticket sans demande explicite du client,

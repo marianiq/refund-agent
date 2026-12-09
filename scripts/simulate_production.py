@@ -6,7 +6,7 @@
 Each request is traced as one root run named "refund-agent" in the project of
 eval.toml [online] (evalkit-prod-demo), with the same outputs as the evaluation
 target, so `evalkit online score` can run the gate's own evaluators on it.
-Cost: about 0.0005 USD per request with gpt-4o-mini.
+Cost: about 0.0003 USD per request with gpt-5.6-luna (0.0005 with the former gpt-4o-mini).
 """
 
 import argparse
