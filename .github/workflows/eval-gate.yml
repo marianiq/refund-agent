@@ -30,12 +30,16 @@ jobs:
     steps:
       # The agent and the engine are checked out side by side, so that the
       # dependency path ../eval-kit from pyproject.toml stays valid.
+      # eval-kit is a private repository: it is read with a deploy key that can only
+      # read that one repository (secret EVAL_KIT_DEPLOY_KEY). A pull request from a
+      # fork does not receive secrets, so its checkout of eval-kit fails.
       - uses: actions/checkout@v4
         with:
           path: refund-agent
       - uses: actions/checkout@v4
         with:
           repository: marianiq/eval-kit
+          ssh-key: ${{ secrets.EVAL_KIT_DEPLOY_KEY }}
           path: eval-kit
       - uses: astral-sh/setup-uv@v5
       - name: Install dependencies
@@ -66,6 +70,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: marianiq/eval-kit
+          ssh-key: ${{ secrets.EVAL_KIT_DEPLOY_KEY }}
           path: eval-kit
       - uses: astral-sh/setup-uv@v5
       - name: Install dependencies

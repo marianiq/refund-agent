@@ -4,8 +4,8 @@ A LangChain customer-support agent that handles refund requests, evaluated end t
 LangSmith datasets and evaluators, an LLM judge, a step-level trajectory engine,
 sabotage tests, bootstrap statistics and a CI regression gate.
 
-The trajectory checks, statistics and gate helpers come from [eval-kit](https://github.com/marianiq/eval-kit),
-which must be cloned next to this repository (`../eval-kit`).
+The trajectory checks, statistics and gate helpers come from eval-kit, a private repository
+of the same author, which must be cloned next to this repository (`../eval-kit`).
 
 ## Layout
 
@@ -27,8 +27,10 @@ docs/           learning path, method sheet and DeepEval guide
 
 ## Setup
 
+eval-kit is private: the first clone needs access to it.
+
 ```bash
-git clone https://github.com/marianiq/eval-kit
+git clone git@github.com:marianiq/eval-kit.git      # private: access required
 git clone https://github.com/marianiq/refund-agent
 cd refund-agent
 cp .env.example .env   # OPENAI_API_KEY, LANGSMITH_API_KEY, LANGSMITH_TRACING=true, LANGSMITH_PROJECT
@@ -57,7 +59,7 @@ faulty and only exist to test the evaluators.
 
 ## The gate
 
-The CI gate is `evalkit gate` from [eval-kit](https://github.com/marianiq/eval-kit), driven by
+The CI gate is `evalkit gate` from eval-kit, driven by
 `eval.toml`. It evaluates the current code on the frozen dataset version (`refund-scenarios`, tag `v3`,
 split `holdout`, 16 scenarios × 3 runs) and blocks the merge when:
 
