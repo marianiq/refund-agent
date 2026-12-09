@@ -6,7 +6,7 @@
 profile    = "agent"
 target     = "evaluation.ls_evals:target"
 evaluators = "evaluation.ls_evals:EVALUATORS"
-agent_model = "gpt-4o-mini"   # the judge must be another model (P6)
+agent_model = "gpt-5.6-luna"   # the judge must be another model (P6)
 
 [dataset]
 name  = "refund-scenarios"
