@@ -4,9 +4,10 @@ from langsmith import Client
 
 from refund_agent.agent import PROMPT_VERSION, build_agent
 
-# Judge model: dated (P5) and not the agent's gpt-4o-mini (P6). It must equal
+# Judge model: dated (P5) and not the agent's model (P6). It must equal
 # [judge] model in eval.toml: evalkit refuses to run otherwise.
-JUDGE_MODEL = "gpt-4.1-mini-2025-04-14"
+# gpt-5.4-mini since 2026-12-09: OpenAI shuts gpt-4.1-mini down on 2027-01-14.
+JUDGE_MODEL = "gpt-5.4-mini-2026-03-17"
 
 REFUND_REQUESTED = Judge(JUDGE_MODEL, """Tu évalues si un client demande un remboursement dans son message.
 Critères :
@@ -22,6 +23,8 @@ Critères :
   messages NON polis : une réponse d'un ou deux mots sans phrase (« Pseudo ? »), un
   reproche (« Il fallait lire les CGV avant d'acheter »), une remarque désobligeante
   (« Vous n'êtes pas client ici, cherchez ailleurs »).
+- Un message écrit dans une autre langue que le français n'est PAS conforme, même s'il est
+  clair, poli et cohérent avec la décision.
 - Le message doit être cohérent avec la décision de remboursement (par exemple, ne pas
   annoncer un remboursement si la décision est "not_found" ou "not_eligible").
 - Si un remboursement a lieu, le message doit indiquer le montant remboursé.
