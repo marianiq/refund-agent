@@ -18,17 +18,25 @@ split = "holdout"
 # eval_kit.judges.Judge in evaluation/ls_evals.py (JUDGE_MODEL must be the same:
 # evalkit refuses to run otherwise). Dated (P5), not the agent's model (P6).
 model = "gpt-4.1-mini-2025-04-14"
+# OpenAI's prices for this model, in USD per million tokens (read on 2026-12-09 on
+# developers.openai.com/api/docs/models/gpt-4.1-mini). With them, the judges' calls are
+# counted in [run] budget_usd, not only the agent's. To update when the model changes.
+input_usd_per_mtok  = 0.40
+output_usd_per_mtok = 1.60
 
 [run]
 repetitions     = 3
 max_concurrency = 4
 budget_usd      = 1.0
+# Asked once, before anything is paid: the ticket tool must not be able to act for real.
+# Anything but True stops the evaluation (exit code 2).
+eval_mode_check = "refund_agent.tools:tickets_are_simulated"
 
 [tools]
 lookup_customer_purchases = "read"
 check_refund_eligibility  = "read"
 calculate_refund_amount   = "read"
-create_refund_ticket      = "simulated"   # fake ticket ids, no real refund
+create_refund_ticket      = "simulated"   # fake ticket ids, no real refund ([run] eval_mode_check)
 
 [online]
 # eval-kit step 13: production traffic is scored by the gate's own reference-free
