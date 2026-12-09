@@ -22,6 +22,8 @@ model = "gpt-4.1-mini-2025-04-14"   # required by the schema; no judge runs here
 repetitions     = 3                 # the same decision can differ from one run to the next
 max_concurrency = 4
 budget_usd      = 0.5
+# Same proof as eval.toml. Here the graph also stops before any tool runs.
+eval_mode_check = "refund_agent.tools:tickets_are_simulated"
 
 [tools]                             # the same tools as eval.toml
 lookup_customer_purchases = "read"

@@ -73,6 +73,12 @@ split `holdout`, 16 scenarios × 3 runs) and blocks the merge when:
 (`data/calibration/README.md`).
 Exit codes: 0 passed, 1 blocked (the agent regressed), 2 the evaluation could not be done.
 
+Before anything is paid, the gate asks the project whether the ticket tool can act for real
+(`[run] eval_mode_check = "refund_agent.tools:tickets_are_simulated"`). Today the only
+ticket backend is the simulated one; if another one is wired, the gate stops with exit
+code 2 and runs nothing. The judges' calls are counted in `[run] budget_usd` with the
+model's prices from `[judge]`.
+
 ### One decision at a time: `eval.steps.toml`
 
 A whole run says THAT the agent broke; a single decision says WHERE. `data/steps.json` holds

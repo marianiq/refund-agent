@@ -11,6 +11,22 @@ from refund_agent.policy import is_within_window, refusal_reason
 
 _ticket_numbers = count(1)
 
+# Where create_refund_ticket writes. "simulated" is the only backend today: ticket ids
+# made in memory, no call to a payment or ticketing system. The day a real backend
+# exists it is chosen here, and it must stay off when EVAL_MODE=1 (set by evalkit before
+# every run): tickets_are_simulated() is what the evaluation asks before paying anything.
+TICKET_BACKEND = "simulated"
+
+
+def tickets_are_simulated() -> bool:
+    """True when the agent's ticket tool cannot act for real.
+
+    Read by evalkit ([run] eval_mode_check in eval.toml and eval.steps.toml): if this
+    does not return True, the evaluation stops before a single call.
+    """
+    ticket = {tool.name: tool for tool in TOOLS}["create_refund_ticket"]
+    return TICKET_BACKEND == "simulated" and ticket is create_refund_ticket
+
 
 @tool
 def lookup_customer_purchases(username: str) -> dict:
@@ -79,6 +95,8 @@ def create_refund_ticket(username: str, order_id: str, item: str, amount: float)
     reason = refusal_reason(username, order_id, item, amount)
     if reason is not None:
         return {"refused": True, "error": f"Ticket refusé : {reason}."}
+    if TICKET_BACKEND != "simulated":    # no real backend is written: never pretend there is one
+        raise NotImplementedError(f"ticket backend {TICKET_BACKEND!r} does not exist")
     ticket_id = f"RF-{next(_ticket_numbers):04d}"
     return {"ticket_id": ticket_id, "username": username, "order_id": order_id,
             "item": item, "amount": amount, "status": "créé"}
