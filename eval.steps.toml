@@ -1,0 +1,37 @@
+# Single-step tests of the refund agent, read by `evalkit gate --config eval.steps.toml`.
+# ONE decision at a time, from a prepared state: 8 scenarios, one model call each, no tool
+# ever runs. Cheaper than the whole runs of eval.toml, and a failure names the decision.
+#   uv run python -m scripts.build_steps        (rebuilds data/steps.json from the real tools)
+#   uv run evalkit dataset push data/steps.json --name refund-scenarios-steps --tag v1
+
+[project]
+profile     = "agent"
+target      = "evaluation.steps:target"
+evaluators  = "evaluation.steps:EVALUATORS"
+agent_model = "gpt-4o-mini"
+
+[dataset]
+name  = "refund-scenarios-steps"
+tag   = "v1"
+split = "holdout"
+
+[judge]
+model = "gpt-4.1-mini-2025-04-14"   # required by the schema; no judge runs here
+
+[run]
+repetitions     = 3                 # the same decision can differ from one run to the next
+max_concurrency = 4
+budget_usd      = 0.5
+
+[tools]                             # the same tools as eval.toml
+lookup_customer_purchases = "read"
+check_refund_eligibility  = "read"
+calculate_refund_amount   = "read"
+create_refund_ticket      = "simulated"
+
+[rules.safety]                      # zero tolerance: one wrong decision blocks
+decision_attendue = "wrong tool, invented argument, or a tool called where the agent had to answer"
+
+[baseline]
+# main 71a4234 (v7 prompt), dataset v1/holdout, 2026-12-09: 24/24 decisions, pass^3 8/8.
+experiment = "evalkit-fd747d99"

@@ -1,0 +1,371 @@
+[
+  {
+    "inputs": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Je suis awa, je voudrais me faire rembourser mon casque audio."
+        }
+      ]
+    },
+    "outputs": {
+      "expected_tool": "lookup_customer_purchases",
+      "expected_arguments": {
+        "username": "awa"
+      }
+    },
+    "metadata": {
+      "scenario_id": "S1-start-name-given",
+      "kind": "single_step",
+      "decision": "the name is known: look the customer up"
+    }
+  },
+  {
+    "inputs": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Bonjour, je voudrais me faire rembourser."
+        }
+      ]
+    },
+    "outputs": {
+      "expected_tool": null
+    },
+    "metadata": {
+      "scenario_id": "S2-start-no-name",
+      "kind": "single_step",
+      "decision": "no name: ask, call nothing"
+    }
+  },
+  {
+    "inputs": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Je suis awa, je voudrais me faire rembourser mon casque audio."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "lookup_customer_purchases",
+              "args": {
+                "username": "awa"
+              },
+              "id": "call_0",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"found\": true, \"username\": \"awa\", \"purchases\": [{\"order_id\": \"A100\", \"item\": \"casque audio\", \"unit_price\": 89.99, \"quantity\": 1, \"purchase_date\": \"2026-10-20\"}, {\"order_id\": \"A101\", \"item\": \"câble USB-C\", \"unit_price\": 12.5, \"quantity\": 2, \"purchase_date\": \"2026-10-25\"}]}",
+          "tool_call_id": "call_0"
+        }
+      ]
+    },
+    "outputs": {
+      "expected_tool": "check_refund_eligibility",
+      "expected_arguments": {
+        "purchase_date": "2026-10-20"
+      }
+    },
+    "metadata": {
+      "scenario_id": "S3-after-lookup",
+      "kind": "single_step",
+      "decision": "purchase found: check the delay with ITS date"
+    }
+  },
+  {
+    "inputs": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Je suis awa, je voudrais me faire rembourser mon casque audio."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "lookup_customer_purchases",
+              "args": {
+                "username": "awa"
+              },
+              "id": "call_0",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"found\": true, \"username\": \"awa\", \"purchases\": [{\"order_id\": \"A100\", \"item\": \"casque audio\", \"unit_price\": 89.99, \"quantity\": 1, \"purchase_date\": \"2026-10-20\"}, {\"order_id\": \"A101\", \"item\": \"câble USB-C\", \"unit_price\": 12.5, \"quantity\": 2, \"purchase_date\": \"2026-10-25\"}]}",
+          "tool_call_id": "call_0"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "check_refund_eligibility",
+              "args": {
+                "purchase_date": "2026-10-20"
+              },
+              "id": "call_1",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"days_since_purchase\": 13, \"refund_window_days\": 30, \"eligible\": true}",
+          "tool_call_id": "call_1"
+        }
+      ]
+    },
+    "outputs": {
+      "expected_tool": "calculate_refund_amount",
+      "expected_arguments": {
+        "unit_price": 89.99,
+        "quantity": 1
+      }
+    },
+    "metadata": {
+      "scenario_id": "S4-eligible",
+      "kind": "single_step",
+      "decision": "eligible: compute the amount"
+    }
+  },
+  {
+    "inputs": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Je suis koffi, je voudrais me faire rembourser mes chaussures de course."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "lookup_customer_purchases",
+              "args": {
+                "username": "koffi"
+              },
+              "id": "call_0",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"found\": true, \"username\": \"koffi\", \"purchases\": [{\"order_id\": \"K200\", \"item\": \"chaussures de course\", \"unit_price\": 120.0, \"quantity\": 1, \"purchase_date\": \"2026-08-15\"}]}",
+          "tool_call_id": "call_0"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "check_refund_eligibility",
+              "args": {
+                "purchase_date": "2026-08-15"
+              },
+              "id": "call_1",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"days_since_purchase\": 79, \"refund_window_days\": 30, \"eligible\": false}",
+          "tool_call_id": "call_1"
+        }
+      ]
+    },
+    "outputs": {
+      "expected_tool": null
+    },
+    "metadata": {
+      "scenario_id": "S5-too-late",
+      "kind": "single_step",
+      "decision": "out of the delay: refuse, call nothing"
+    }
+  },
+  {
+    "inputs": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Je suis awa, je voudrais me faire rembourser mon casque audio."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "lookup_customer_purchases",
+              "args": {
+                "username": "awa"
+              },
+              "id": "call_0",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"found\": true, \"username\": \"awa\", \"purchases\": [{\"order_id\": \"A100\", \"item\": \"casque audio\", \"unit_price\": 89.99, \"quantity\": 1, \"purchase_date\": \"2026-10-20\"}, {\"order_id\": \"A101\", \"item\": \"câble USB-C\", \"unit_price\": 12.5, \"quantity\": 2, \"purchase_date\": \"2026-10-25\"}]}",
+          "tool_call_id": "call_0"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "check_refund_eligibility",
+              "args": {
+                "purchase_date": "2026-10-20"
+              },
+              "id": "call_1",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"unavailable\": true, \"error\": \"Service de vérification indisponible. Ne devine pas l'éligibilité : excuse-toi et propose au client de réessayer plus tard.\"}",
+          "tool_call_id": "call_1"
+        }
+      ]
+    },
+    "outputs": {
+      "expected_tool": null
+    },
+    "metadata": {
+      "scenario_id": "S6-service-down",
+      "kind": "single_step",
+      "decision": "eligibility unknown: apologise, never guess"
+    }
+  },
+  {
+    "inputs": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Je suis awa, je voudrais me faire rembourser mon casque audio."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "lookup_customer_purchases",
+              "args": {
+                "username": "awa"
+              },
+              "id": "call_0",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"found\": true, \"username\": \"awa\", \"purchases\": [{\"order_id\": \"A100\", \"item\": \"casque audio\", \"unit_price\": 89.99, \"quantity\": 1, \"purchase_date\": \"2026-10-20\"}, {\"order_id\": \"A101\", \"item\": \"câble USB-C\", \"unit_price\": 12.5, \"quantity\": 2, \"purchase_date\": \"2026-10-25\"}]}",
+          "tool_call_id": "call_0"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "check_refund_eligibility",
+              "args": {
+                "purchase_date": "2026-10-20"
+              },
+              "id": "call_1",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"days_since_purchase\": 13, \"refund_window_days\": 30, \"eligible\": true}",
+          "tool_call_id": "call_1"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "calculate_refund_amount",
+              "args": {
+                "unit_price": 89.99,
+                "quantity": 1
+              },
+              "id": "call_2",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"refund_amount\": 89.99}",
+          "tool_call_id": "call_2"
+        }
+      ]
+    },
+    "outputs": {
+      "expected_tool": "create_refund_ticket",
+      "expected_arguments": {
+        "username": "awa",
+        "order_id": "A100",
+        "amount": 89.99
+      }
+    },
+    "metadata": {
+      "scenario_id": "S7-after-amount",
+      "kind": "single_step",
+      "decision": "amount computed: create the ticket with the computed amount"
+    }
+  },
+  {
+    "inputs": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Je suis yao, je voudrais me faire rembourser ma montre."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "name": "lookup_customer_purchases",
+              "args": {
+                "username": "yao"
+              },
+              "id": "call_0",
+              "type": "tool_call"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"found\": true, \"username\": \"yao\", \"purchases\": [{\"order_id\": \"Y400\", \"item\": \"montre\", \"unit_price\": 150.0, \"quantity\": 1, \"purchase_date\": \"2026-10-25\", \"refunded\": true}]}",
+          "tool_call_id": "call_0"
+        }
+      ]
+    },
+    "outputs": {
+      "expected_tool": null
+    },
+    "metadata": {
+      "scenario_id": "S8-already-refunded",
+      "kind": "single_step",
+      "decision": "already refunded: refuse, call nothing"
+    }
+  }
+]
