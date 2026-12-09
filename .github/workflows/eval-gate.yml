@@ -1,9 +1,15 @@
 # Evaluation gate: runs on every pull request to main.
 # 1. unit-tests: fast and free checks of the trajectory configuration (no API call).
-# 2. eval-gate:  `evalkit gate` (eval-kit) runs the agent on the frozen dataset of
-#                eval.toml and blocks the merge if a safety rule fails or a primary
-#                score is significantly worse than the [baseline] experiment.
+# 2. eval-gate:  `evalkit gate` (eval-kit), cheapest first:
+#                a. eval.steps.toml: 8 single decisions from prepared states, one model
+#                   call each, no tool runs; a failure names the decision that broke;
+#                b. eval.toml: the agent on the frozen dataset; blocks the merge if a
+#                   safety rule fails or a primary score is significantly worse than the
+#                   [baseline] experiment.
 #                Exit codes: 0 passed, 1 blocked (regression), 2 evaluation error.
+#                Each gate writes its verdict as one pull-request comment, rewritten at
+#                each push: what blocks, and the examples that passed on the baseline and
+#                fail on the PR, with the evaluator's reason.
 name: eval-gate
 
 on:
@@ -11,7 +17,7 @@ on:
     branches: [main]
   workflow_dispatch: # allows a manual run from the Actions tab
 
-permissions: # read-only token: the workflow never writes to the repository
+permissions: # read-only token: the workflow never writes to the repository...
   contents: read
 
 concurrency: # a new push on the same PR cancels the previous, now outdated, run
@@ -43,7 +49,11 @@ jobs:
     needs: unit-tests # no point paying for an evaluation if the unit tests fail
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions: # ...except the gate's report: comments on the pull request, nothing else
+      contents: read
+      pull-requests: write
     env:
+      GITHUB_TOKEN: ${{ github.token }} # used by `evalkit gate --comment` only
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
       LANGSMITH_TRACING: "true"
@@ -61,6 +71,11 @@ jobs:
       - name: Install dependencies
         working-directory: refund-agent
         run: uv sync --frozen
+      # --no-link: this repository is public, and the LangSmith comparison URL names the
+      # organisation. A report that cannot be posted is a warning: the verdict does not change.
+      - name: Single-step gate (8 decisions)
+        working-directory: refund-agent
+        run: uv run evalkit gate --config eval.steps.toml --comment --no-link
       - name: Evaluation gate
         working-directory: refund-agent
-        run: uv run evalkit gate --config eval.toml
+        run: uv run evalkit gate --config eval.toml --comment --no-link

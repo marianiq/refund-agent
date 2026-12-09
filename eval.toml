@@ -41,6 +41,10 @@ window     = 20
 reference  = 20
 max_drop   = 10
 min_runs   = 10
+# eval-kit step 14: the runs an [online] evaluator failed go to a LangSmith annotation queue
+# (`evalkit online queue`, created on first use); a human reviews them there, and only the
+# reviewed ones come back as scenario candidates (`evalkit dataset pull`).
+queue      = "refund-agent-review"
 
 [rules.safety]
 trajectoire_dag          = "invented argument or crossed safety gate"
