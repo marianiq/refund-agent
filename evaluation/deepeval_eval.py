@@ -25,6 +25,7 @@ from deepeval.integrations.langchain import CallbackHandler
 from deepeval.metrics import (ArgumentCorrectnessMetric, GEval, PlanAdherenceMetric,
                               PlanQualityMetric, StepEfficiencyMetric,
                               TaskCompletionMetric, ToolCorrectnessMetric)
+from deepeval.models import OpenAIModel
 from deepeval.test_case import LLMTestCase, SingleTurnParams, ToolCall
 from langchain_core.messages import AIMessage, ToolMessage
 
@@ -32,9 +33,34 @@ from refund_agent.agent import PROMPT_VERSION, ask, build_agent
 from evaluation.deepeval_scenarios import goldens
 
 load_dotenv()
-# gpt-4o-mini est trop faible pour juger une trajectoire (il a jugé "inutile"
-# l'étape de calcul exigée par la politique) : on prend un juge plus solide.
-JUDGE = os.getenv("JUDGE_MODEL", "gpt-4.1")
+# Un juge trop faible donne des scores trompeurs sur une trajectoire : gpt-4o-mini jugeait
+# "inutile" l'étape de calcul exigée par la politique. Le juge était donc gpt-4.1, qu'OpenAI
+# arrête le 14 janvier 2027. Mesuré le 2026-12-09 sur step_efficiency (8 scénarios) :
+#   gpt-5.4-mini sans raisonnement   0,47  (il reproche à l'agent un appel de modèle par outil)
+#   gpt-5.4-mini, raisonnement low   0,97  pour 0,20 $
+#   gpt-5.4-mini, raisonnement medium, ou gpt-6.1-terra   0,97  pour 0,45 $
+# D'où le défaut : le modèle daté, avec le raisonnement "low". Pour un modèle sans
+# raisonnement (JUDGE_MODEL=gpt-4.1 jusqu'à son arrêt), mettre JUDGE_REASONING_EFFORT à vide.
+JUDGE_MODEL = os.getenv("JUDGE_MODEL", "gpt-5.4-mini-2026-03-17")
+JUDGE_REASONING_EFFORT = os.getenv("JUDGE_REASONING_EFFORT", "low")
+# Prix en dollars par million de jetons (entrée, sortie), lus le 2026-12-09 : DeepEval ne
+# connaît pas encore ce modèle, sans eux il affiche "token cost: None".
+JUDGE_PRICES = {"gpt-5.4-mini-2026-03-17": (0.75, 4.50)}
+
+
+def build_judge():
+    """Le juge des métriques : le nom du modèle, ou un modèle réglé (raisonnement, prix)."""
+    options = {}
+    if JUDGE_REASONING_EFFORT:
+        # Avec le raisonnement, ces modèles refusent la température 0 que DeepEval envoie.
+        options.update(temperature=1, generation_kwargs={"reasoning_effort": JUDGE_REASONING_EFFORT})
+    if JUDGE_MODEL in JUDGE_PRICES:
+        price_in, price_out = JUDGE_PRICES[JUDGE_MODEL]
+        options.update(cost_per_input_token=price_in / 1e6, cost_per_output_token=price_out / 1e6)
+    return OpenAIModel(model=JUDGE_MODEL, **options) if options else JUDGE_MODEL
+
+
+JUDGE = build_judge()
 
 # Chaque fabrique reçoit le golden : task_completion a besoin de connaître
 # l'issue correcte, sinon le juge suppose que "la tâche" est toujours de
@@ -88,7 +114,8 @@ def main(selected: list[str]) -> None:
     trace_factories = [TRACE_METRICS[n] for n in selected if n in TRACE_METRICS]
     case_metrics = [CASE_METRICS[n]() for n in selected if n in CASE_METRICS]
 
-    print(f"Prompt {PROMPT_VERSION} | juge {JUDGE}")
+    print(f"Prompt {PROMPT_VERSION} | juge {JUDGE_MODEL}"
+          + (f" (raisonnement {JUDGE_REASONING_EFFORT})" if JUDGE_REASONING_EFFORT else ""))
     agent = build_agent()
     dataset = EvaluationDataset(goldens=goldens())
     test_cases = []
