@@ -117,7 +117,7 @@ def test_the_judges_cost_is_counted_in_the_budget():
     from eval_kit.judges import JudgeUsage, judge_cost
 
     judge = load_config(Path(__file__).parent.parent / "eval.toml").judge
-    assert (judge.input_usd_per_mtok, judge.output_usd_per_mtok) == (0.40, 1.60)
+    assert (judge.input_usd_per_mtok, judge.output_usd_per_mtok) == (0.75, 4.50)   # gpt-5.4-mini
     # The gate of 2026-12-09: 63 calls, 31 949 tokens in, 2 223 out.
     cost = judge_cost(JudgeUsage(63, 31949, 2223), judge.input_usd_per_mtok, judge.output_usd_per_mtok)
-    assert cost == pytest.approx(0.0163, abs=0.0001)
+    assert cost == pytest.approx(0.0340, abs=0.0001)

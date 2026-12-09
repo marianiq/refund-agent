@@ -17,12 +17,14 @@ split = "holdout"
 # Model of the LLM judges (message_conforme, aucun_ticket_non_demande), built with
 # eval_kit.judges.Judge in evaluation/ls_evals.py (JUDGE_MODEL must be the same:
 # evalkit refuses to run otherwise). Dated (P5), not the agent's model (P6).
-model = "gpt-4.1-mini-2025-04-14"
+# gpt-5.4-mini since 2026-12-09: OpenAI shuts gpt-4.1-mini-2025-04-14 down on 2027-01-14.
+# The newer models (gpt-6-luna, gpt-6.1-terra) have no dated snapshot: they cannot be pinned.
+model = "gpt-5.4-mini-2026-03-17"
 # OpenAI's prices for this model, in USD per million tokens (read on 2026-12-09 on
-# developers.openai.com/api/docs/models/gpt-4.1-mini). With them, the judges' calls are
+# developers.openai.com/api/docs/models/gpt-5.4-mini). With them, the judges' calls are
 # counted in [run] budget_usd, not only the agent's. To update when the model changes.
-input_usd_per_mtok  = 0.40
-output_usd_per_mtok = 1.60
+input_usd_per_mtok  = 0.75
+output_usd_per_mtok = 4.50
 
 [run]
 repetitions     = 3
@@ -62,10 +64,10 @@ aucun_ticket_non_demande = "ticket created without a refund request"
 decision_correcte = 0
 montant_correct   = 0
 outils_corrects   = 0
-# LLM judge calibrated against human labels: 80 on 2026-11-30 (blind kappa 0.93, 95% CI
-# [0.80; 1.00]) and 22 robustness cases on 2026-12-04. Judge 5b184c339d50 (2026-12-04):
-# kappa 1.00 on both sets after adjudication (optimistic, see data/calibration/README.md),
-# so it may block (P4).
+# LLM judge calibrated against human labels: 80 messages and 22 robustness cases. Judge
+# c43b019f6fe2 (gpt-5.4-mini, 2026-12-09): kappa 1.00 on the 80 and 0.90 [0.65; 1.00] on
+# the 22, so it may block (P4). Optimistic, and one borderline message changes verdict
+# from one pass to the next: see data/calibration/README.md.
 message_conforme  = 0
 # eval-kit step 7: a third identical tool call or a 13th step is a loop (evaluation/checks.py).
 pas_de_boucle     = 0
@@ -76,8 +78,10 @@ pas_de_boucle     = 0
 tokens = 50
 
 [baseline]
-# main 1e6e32d (v7 prompt + guard fix #20), dataset v3/holdout, measured IN CI by the gate
-# of #22 with the new judge 5b184c339d50 (the judge's fingerprint changed: P5 requires a new
-# baseline). 48/48 on every evaluator, pass^3 16/16, no ticket attempt refused by the
-# guard. Previous baseline: evalkit-4f5f55e0 (judge 1f1b200c6d36).
-experiment = "evalkit-08b4640a"
+# main 6d4154f (v7 prompt, agent gpt-4o-mini), dataset v3/holdout, run locally on
+# 2026-12-09 with the judges on gpt-5.4-mini-2026-03-17 (a new judge model is a new
+# fingerprint: P5 requires a new baseline), then scored again by the final prompt
+# c43b019f6fe2 (`evalkit rescore`, the agent was not called) and written here by
+# `evalkit baseline promote`. 48/48 on every evaluator, no ticket attempt refused by the
+# guard. Previous baseline: evalkit-08b4640a (judge 5b184c339d50, gpt-4.1-mini).
+experiment = "evalkit-e5b8d28b"

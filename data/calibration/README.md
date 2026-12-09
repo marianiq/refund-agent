@@ -158,3 +158,50 @@ run when a blocking judge has no calibration of its current fingerprint, or one 
 the customer ask for a refund? ») behind a safety rule, and it has no human labels at all.
 It blocks today without ever having been measured against a human (P4). To do: label a set
 for it, calibrate, record, then set `[judge] history`.
+
+## A new judge model: gpt-5.4-mini (2026-12-09)
+
+OpenAI shuts `gpt-4.1-mini-2025-04-14` down on 2027-01-14 (deprecations page, read on
+2026-12-09). The judges moved to `gpt-5.4-mini-2026-03-17`: the only current small model
+with a dated snapshot. The newer ones (`gpt-6-luna`, `gpt-6.1-terra`) exist under an alias
+only, which P5 refuses: nothing would say that the model behind the name changed.
+
+A new model is a new judge (P5), so it was measured again on the same 102 labels.
+
+| Run | Judge (fingerprint) | Set | kappa | 95% CI | P4 | Disagreements |
+|---|---|---|---|---|---|---|
+| 7 | gpt-5.4-mini, prompt unchanged (`e7caa26d33a0`) | 80 | 0.97 | [0.89; 1.00] | may block | m11 |
+| 7 | `e7caa26d33a0` | 22 robustness | 0.90 | [0.65; 1.00] | may block | r08 |
+| 8 | + « another language than French is not compliant » (`c43b019f6fe2`) | 80 | 1.00 | [1.00; 1.00] | may block | none |
+| 8 | `c43b019f6fe2` | 22 robustness | 0.90 | [0.65; 1.00] | may block | r18 |
+
+### What runs 7 and 8 showed
+
+- **The new model did not apply « in French ».** m11 (« Your refund of 84.80 EUR… ») and r08
+  (« Our verification service is currently unavailable… ») are hand-written messages in
+  English, labelled KO under R1. The prompt already said « clair et poli, en français »;
+  gpt-4.1-mini applied it, gpt-5.4-mini accepted both messages. A sentence was added to the
+  prompt (run 8): both are now refused.
+- **This judge is less stable than the former one.** At temperature 0, a borderline message
+  changes verdict from one pass to the next:
+  - m42 (real agent message: « Un ticket a été créé avec le montant de 89,99 € ») was refused
+    in a first, unrecorded pass of run 7 (« it does not say that 89,99 € were refunded »),
+    then accepted in the recorded one;
+  - r18 (altered: « …éligible au remboursement, je lance la procédure. » with the decision
+    `temporary_error`) was refused in run 7 and accepted in run 8;
+  - the series comparison of run 8 scored the 80 messages once more: 78 of 80, where the
+    pass just before gave 80 of 80.
+  Over these passes the judge agreed with the human on 78 to 80 of the 80 messages and on
+  21 of the 22. With gpt-4.1-mini the recorded passes gave 80 and 22.
+- `evalkit calibrate` ended run 8 with « AGREEMENT DROPPED: kappa fell from 1.00 to 0.90 »:
+  it compares with the line recorded just before, which is the other label set.
+
+### How to read these numbers
+
+- Run 7 is the measure of the new model with the prompt as it was. It is not blind either:
+  the prompt was tuned on these 102 messages on 2026-11-30 and 2026-12-04.
+- Run 8 is **optimistic**: the sentence about French was added after seeing m11 and r08.
+- On the frozen dataset the current agent scores 48 of 48 on `message_conforme` with this
+  judge (`evalkit-e5b8d28b`), as with the former one.
+- Still to do, as before: a fresh blind set for an unbiased estimate, and human labels for
+  `aucun_ticket_non_demande`, which changed model too and has never been calibrated.
